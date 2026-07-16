@@ -134,7 +134,8 @@ async def process_budget(message: Message, state: FSMContext):
         f"- Бюджет: {data['budget']}\n\n"
         f"Проанализируй эти параметры и предоставь развернутую аналитику по подходящим категориям программного обеспечения, "
         f"их особенностям, ценовым диапазонам и мерам предосторожности (риск бана, функции античита VAC и т.д.). "
-        f"Ответь на выбранном пользователем языке ({lang})."
+        f"Ответь на выбранном пользователем языке ({lang}).\n"
+        f"ВАЖНО: Твой ответ должен быть информативным, но лаконичным (до 3000 символов), чтобы он уместился в одно сообщение."
     )
     
     try:
@@ -143,7 +144,12 @@ async def process_budget(message: Message, state: FSMContext):
             model='gemini-3.1-flash-lite',
             contents=prompt
         )
-        await message.answer(response.text)
+        
+        # Разбиваем сообщение на части, если оно превышает лимит Telegram в 4096 символов
+        text = response.text
+        for i in range(0, len(text), 4000):
+            await message.answer(text[i:i+4000])
+            
     except Exception as e:
         logging.error(f"Ошибка Gemini API: {e}")
         await message.answer(LOCALIZATION[lang]["error"])

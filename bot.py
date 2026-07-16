@@ -140,7 +140,7 @@ async def process_budget(message: Message, state: FSMContext):
     try:
         # Отправляем запрос в Gemini
         response = ai_client.models.generate_content(
-            model='gemini-3.5-flash',
+            model='gemini-3.1-flash-lite',
             contents=prompt
         )
         await message.answer(response.text)

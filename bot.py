@@ -150,7 +150,27 @@ async def process_budget(message: Message, state: FSMContext):
         
     await state.clear()
 
+async def run_dummy_server():
+    # Render передает порт в переменную окружения PORT
+    port = int(os.getenv("PORT", 8080))
+    from aiohttp import web
+    
+    async def handle(request):
+        return web.Response(text="Bot is alive!")
+        
+    app = web.Application()
+    app.router.add_get("/", handle)
+    
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+    logging.info(f"Запущен веб-сервер на порту {port} для проверки работоспособности Render")
+
 async def main():
+    # Запускаем фоновый веб-сервер для Render, чтобы он не перезапускал контейнер
+    await run_dummy_server()
+    # Запускаем опрос Telegram
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
